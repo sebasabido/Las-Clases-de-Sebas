@@ -1,5 +1,6 @@
 const starterSetups = [];
 
+const storageKey = "apex-garage-setups";
 const fixedWingSliders = [
   { key: "fixedFrontWing", label: "Carga inicial · Delantera", min: 0, max: 50, step: 1, value: 25, range: "Mín. 0 — 50 Máx." },
   { key: "fixedRearWing", label: "Carga inicial · Trasera", min: 0, max: 50, step: 1, value: 25, range: "Mín. 0 — 50 Máx." },
@@ -47,8 +48,6 @@ const searchInput = document.querySelector("#setup-search");
 const emptyState = document.querySelector("#empty-state");
 const creatorDialog = document.querySelector("#creator-dialog");
 const detailDialog = document.querySelector("#detail-dialog");
-const authDialog = document.querySelector("#auth-dialog");
-const adminDialog = document.querySelector("#admin-dialog");
 const toast = document.querySelector("#toast");
 const settingLabels = {
   frontWing: "Alerón delantero", rearWing: "Alerón trasero", onThrottle: "Diferencial aceleración",
@@ -103,17 +102,39 @@ function updateSlider(input) {
   input.parentElement.parentElement.querySelector(".game-slider-value").textContent = formatSliderValue(slider, input.value);
 }
 
+function getUserSetups() {
+  const saved = localStorage.getItem(storageKey);
+  if (!saved) return [];
+  try {
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) throw new Error("Los setups guardados no tienen el formato esperado.");
+    return parsed.filter((setup) => setup && typeof setup.id === "string" && typeof setup.name === "string");
+  } catch (error) {
+    console.error("No se pudieron leer los setups guardados.", error);
+    showToast("No se pudieron cargar tus setups guardados.");
+    return [];
+  }
+}
+
 const supabaseEnabled = Boolean(
   window.SUPABASE_CONFIG?.url && window.SUPABASE_CONFIG?.anonKey &&
-  !window.SUPABASE_CONFIG.url.includes("TU-PROYECTO") && window.supabase?.createClient
+  !window.SUPABASE_CONFIG.url.includes("TU-PROYECTO")
 );
-const supabaseClient = supabaseEnabled
-  ? window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.anonKey)
-  : null;
 let remoteSetups = [];
-let adminSetups = [];
-let currentUser = null;
-let isSetupAdmin = false;
+
+function supabaseFetch(path, options = {}) {
+  const { url, anonKey } = window.SUPABASE_CONFIG;
+  return fetch(`${url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: anonKey,
+      // Las claves nuevas (sb_publishable_...) no son JWT: solo van en "apikey".
+      ...(anonKey.startsWith("sb_") ? {} : { Authorization: `Bearer ${anonKey}` }),
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+}
 
 function rowToSetup(row) {
   return {
@@ -128,7 +149,6 @@ function rowToSetup(row) {
     setupType: row.setup_type || "",
     description: row.description || "",
     settings: row.settings || {},
-    status: row.status,
     userCreated: true
   };
 }
@@ -136,14 +156,9 @@ function rowToSetup(row) {
 async function loadRemoteSetups() {
   if (!supabaseEnabled) return;
   try {
-    const { data, error } = await supabaseClient
-      .from("setups")
-      .select("id, created_at, name, author, track, session, game, date, mode, setup_type, description, settings, status")
-      .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(500);
-    if (error) throw error;
-    remoteSetups = data.map(rowToSetup);
+    const response = await supabaseFetch("setups?select=*&order=created_at.desc&limit=500");
+    if (!response.ok) throw new Error(`Error ${response.status}`);
+    remoteSetups = (await response.json()).map(rowToSetup);
     renderSetups();
   } catch (error) {
     console.error("No se pudieron cargar los setups de la comunidad.", error);
@@ -152,11 +167,10 @@ async function loadRemoteSetups() {
 }
 
 async function saveRemoteSetup(setup) {
-  const { data, error } = await supabaseClient
-    .from("setups")
-    .insert({
-      author_id: currentUser.id,
-      status: "pending",
+  const response = await supabaseFetch("setups", {
+    method: "POST",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({
       name: setup.name,
       author: setup.author,
       track: setup.track,
@@ -167,104 +181,15 @@ async function saveRemoteSetup(setup) {
       setup_type: setup.setupType,
       description: setup.description,
       settings: setup.settings
-    });
-  if (error) throw error;
+    })
+  });
+  if (!response.ok) throw new Error(`Error ${response.status}: ${await response.text()}`);
+  const [row] = await response.json();
+  return rowToSetup(row);
 }
 
 function getCommunitySetups() {
-  return supabaseEnabled ? remoteSetups : [];
-}
-
-function setAuthMessage(message) {
-  document.querySelector("#auth-message").textContent = message;
-}
-
-async function refreshAuthentication(session) {
-  currentUser = session?.user || null;
-  const signedIn = Boolean(currentUser);
-  document.querySelector("#signed-out-panel").hidden = signedIn;
-  document.querySelector("#signed-in-panel").hidden = !signedIn;
-  document.querySelector("#account-button").textContent = signedIn
-    ? "Mi cuenta"
-    : "Iniciar sesión";
-  document.querySelector("#account-email").textContent = currentUser?.email || "tu cuenta";
-  isSetupAdmin = false;
-  document.querySelector("#admin-button").hidden = true;
-
-  if (signedIn) {
-    const { data, error } = await supabaseClient.rpc("is_setup_admin");
-    if (error) {
-      console.error("No se pudo comprobar el permiso de administrador.", error);
-      showToast("No se pudieron comprobar tus permisos de administrador.");
-    } else {
-      isSetupAdmin = data === true;
-      document.querySelector("#admin-button").hidden = !isSetupAdmin;
-    }
-  }
-  loadRemoteSetups();
-}
-
-function openAccountDialog() {
-  setAuthMessage("");
-  authDialog.showModal();
-}
-
-async function startOAuth(provider) {
-  if (!supabaseEnabled) {
-    showToast("La autenticación no está configurada.");
-    return;
-  }
-  try {
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}${window.location.pathname}` }
-    });
-    if (error) throw error;
-  } catch (error) {
-    console.error(`No se pudo iniciar sesión con ${provider}.`, error);
-    setAuthMessage(`No se pudo conectar con ${provider}. Comprueba que el proveedor esté habilitado.`);
-  }
-}
-
-async function loadAdminSetups() {
-  const list = document.querySelector("#admin-setup-list");
-  list.innerHTML = '<p class="admin-empty">Cargando setups…</p>';
-  const { data, error } = await supabaseClient
-    .from("setups")
-    .select("id, created_at, name, author, track, session, game, status, mode, setup_type, description, settings")
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) {
-    console.error("No se pudieron cargar los setups para revisión.", error);
-    list.innerHTML = '<p class="admin-empty">No se pudieron cargar los setups. Inténtalo de nuevo.</p>';
-    return;
-  }
-  if (!data.length) {
-    adminSetups = [];
-    list.innerHTML = '<p class="admin-empty">No hay setups pendientes ni publicados.</p>';
-    return;
-  }
-  adminSetups = data.map(rowToSetup);
-  list.innerHTML = data.map((setup) => `
-    <article class="admin-setup">
-      <div class="admin-setup-copy">
-        <strong>${escapeHTML(setup.name)}</strong>
-        <span>${escapeHTML(setup.author)} · ${escapeHTML(setup.track)} · ${escapeHTML(setup.game || "")}</span>
-        <small>${setup.status === "pending" ? "Pendiente de revisión" : "Publicado"}</small>
-      </div>
-      <div class="admin-setup-actions">
-        <button class="button button-outline" type="button" data-review-setup="${escapeHTML(setup.id)}">Ver ficha</button>
-        ${setup.status === "pending" ? `<button class="button button-primary" type="button" data-approve-setup="${escapeHTML(setup.id)}">Aprobar</button>` : ""}
-        <button class="button button-outline" type="button" data-delete-setup="${escapeHTML(setup.id)}">Eliminar</button>
-      </div>
-    </article>
-  `).join("");
-}
-
-async function openAdminDialog() {
-  if (!isSetupAdmin) return;
-  adminDialog.showModal();
-  await loadAdminSetups();
+  return supabaseEnabled ? remoteSetups : [...getUserSetups()].reverse();
 }
 
 const trackFlags = {
@@ -335,7 +260,7 @@ function showToast(message) {
 }
 
 function openSetup(id) {
-  const setup = [...getCommunitySetups(), ...adminSetups, ...starterSetups].find((item) => item.id === id);
+  const setup = [...getCommunitySetups(), ...starterSetups].find((item) => item.id === id);
   if (!setup) return;
   const groups = setup.mode === "fixed" ? [
     { title: "AERODINÁMICA · SALIDA Y BOXES", fields: ["fixedFrontWing", "fixedRearWing", "fixedPitFrontWing", "fixedPitRearWing"] },
@@ -382,15 +307,6 @@ function openSetup(id) {
 }
 
 function openCreator() {
-  if (!supabaseEnabled) {
-    showToast("La autenticación no está disponible en este momento.");
-    return;
-  }
-  if (!currentUser) {
-    openAccountDialog();
-    setAuthMessage("Inicia sesión o crea una cuenta antes de enviar un setup.");
-    return;
-  }
   const form = document.querySelector("#creator-form");
   form.reset();
   form.hidden = true;
@@ -438,111 +354,6 @@ document.querySelectorAll("[data-open-creator]").forEach((button) => {
 });
 document.querySelector("#close-creator").addEventListener("click", () => creatorDialog.close());
 document.querySelector("#close-detail").addEventListener("click", () => detailDialog.close());
-document.querySelector("#account-button").addEventListener("click", openAccountDialog);
-document.querySelector("#close-auth").addEventListener("click", () => authDialog.close());
-document.querySelector("#close-admin").addEventListener("click", () => adminDialog.close());
-document.querySelector("#admin-button").addEventListener("click", openAdminDialog);
-authDialog.addEventListener("click", (event) => {
-  const providerButton = event.target.closest("[data-provider]");
-  if (providerButton) startOAuth(providerButton.dataset.provider);
-  if (event.target === authDialog) authDialog.close();
-});
-adminDialog.addEventListener("click", (event) => {
-  if (event.target === adminDialog) adminDialog.close();
-});
-document.querySelector("#email-auth-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!supabaseEnabled) {
-    setAuthMessage("La autenticación no está configurada.");
-    return;
-  }
-  const email = document.querySelector("#auth-email").value.trim();
-  const sendButton = document.querySelector("#send-email-code");
-  sendButton.disabled = true;
-  try {
-    const { error } = await supabaseClient.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true }
-    });
-    if (error) throw error;
-    document.querySelector("#verification-code-field").hidden = false;
-    document.querySelector("#auth-code").required = true;
-    document.querySelector("#verify-email-code").hidden = false;
-    setAuthMessage("Te hemos enviado un código. Revisa tu correo e introdúcelo aquí.");
-  } catch (error) {
-    console.error("No se pudo enviar el código de verificación.", error);
-    setAuthMessage("No se pudo enviar el código. Comprueba el correo e inténtalo de nuevo.");
-  } finally {
-    sendButton.disabled = false;
-  }
-});
-document.querySelector("#verify-email-code").addEventListener("click", async () => {
-  const email = document.querySelector("#auth-email").value.trim();
-  const token = document.querySelector("#auth-code").value.trim();
-  if (!supabaseEnabled || !token) {
-    setAuthMessage("Introduce el código de verificación recibido por correo.");
-    return;
-  }
-  const verifyButton = document.querySelector("#verify-email-code");
-  verifyButton.disabled = true;
-  try {
-    const { error } = await supabaseClient.auth.verifyOtp({ email, token, type: "email" });
-    if (error) throw error;
-    authDialog.close();
-    showToast("¡Cuenta verificada! Ya puedes enviar setups a revisión.");
-  } catch (error) {
-    console.error("No se pudo verificar el código de correo.", error);
-    setAuthMessage("El código no es válido o ha caducado. Solicita otro e inténtalo de nuevo.");
-  } finally {
-    verifyButton.disabled = false;
-  }
-});
-document.querySelector("#auth-code").addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    document.querySelector("#verify-email-code").click();
-  }
-});
-document.querySelector("#sign-out-button").addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) {
-    console.error("No se pudo cerrar la sesión.", error);
-    setAuthMessage("No se pudo cerrar la sesión. Inténtalo de nuevo.");
-    return;
-  }
-  authDialog.close();
-  showToast("Has cerrado sesión.");
-});
-document.querySelector("#admin-setup-list").addEventListener("click", async (event) => {
-  const reviewButton = event.target.closest("[data-review-setup]");
-  const approveButton = event.target.closest("[data-approve-setup]");
-  const deleteButton = event.target.closest("[data-delete-setup]");
-  if (reviewButton) {
-    openSetup(reviewButton.dataset.reviewSetup);
-    return;
-  }
-  if (!approveButton && !deleteButton) return;
-  if (!isSetupAdmin) {
-    showToast("No tienes permiso para moderar setups.");
-    return;
-  }
-  if (deleteButton && !window.confirm("¿Seguro que quieres eliminar este setup? Esta acción no se puede deshacer.")) return;
-  const button = approveButton || deleteButton;
-  button.disabled = true;
-  try {
-    const result = approveButton
-      ? await supabaseClient.from("setups").update({ status: "approved" }).eq("id", approveButton.dataset.approveSetup).select("id").single()
-      : await supabaseClient.from("setups").delete().eq("id", deleteButton.dataset.deleteSetup).select("id").single();
-    if (result.error) throw result.error;
-    await loadRemoteSetups();
-    await loadAdminSetups();
-    showToast(approveButton ? "Setup aprobado y publicado." : "Setup eliminado.");
-  } catch (error) {
-    console.error("No se pudo moderar el setup.", error);
-    showToast("No se pudo completar la acción. Comprueba los permisos e inténtalo de nuevo.");
-    button.disabled = false;
-  }
-});
 document.querySelector("#change-setup-mode").addEventListener("click", () => {
   document.querySelector("#creator-form").hidden = true;
   document.querySelector("#setup-mode-step").hidden = false;
@@ -572,12 +383,6 @@ detailDialog.addEventListener("click", (event) => {
 });
 document.querySelector("#creator-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!supabaseEnabled || !currentUser) {
-    showToast("Inicia sesión antes de enviar un setup.");
-    creatorDialog.close();
-    openAccountDialog();
-    return;
-  }
   const form = event.currentTarget;
   const values = new FormData(form);
   const mode = String(values.get("setupMode"));
@@ -608,7 +413,12 @@ document.querySelector("#creator-form").addEventListener("submit", async (event)
   const submitButton = form.querySelector('button[type="submit"]');
   submitButton.disabled = true;
   try {
-    await saveRemoteSetup(setup);
+    if (supabaseEnabled) {
+      remoteSetups = [await saveRemoteSetup(setup), ...remoteSetups];
+    } else {
+      const saved = getUserSetups();
+      localStorage.setItem(storageKey, JSON.stringify([...saved, setup]));
+    }
   } catch (error) {
     console.error("No se pudo guardar el setup.", error);
     showToast("No se pudo guardar el setup. Inténtalo de nuevo.");
@@ -624,7 +434,7 @@ document.querySelector("#creator-form").addEventListener("submit", async (event)
   document.querySelectorAll(".filter-chip").forEach((chip) => chip.classList.toggle("selected", chip.dataset.track === "all"));
   renderSetups();
   document.querySelector("#setups").scrollIntoView({ behavior: "smooth" });
-  showToast("Setup enviado. Aparecerá en la web cuando un admin lo apruebe.");
+  showToast("¡Setup publicado! Ya aparece en la parrilla para todos.");
 });
 document.querySelectorAll(".filter-chip").forEach((chip) => {
   chip.addEventListener("click", () => {
@@ -708,24 +518,4 @@ document.querySelector("#fixed-preset").addEventListener("change", () => {
 document.querySelector('[name="fixedPitRearWing"]').value = document.querySelector("#fixedRearWing").value;
 document.querySelector("#fixedPitRearWing").textContent = document.querySelector("#fixedRearWing").value;
 renderSetups();
-if (supabaseEnabled) {
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    window.setTimeout(() => {
-      refreshAuthentication(session).catch((error) => {
-        console.error("No se pudo actualizar el estado de la cuenta.", error);
-        showToast("No se pudo actualizar el estado de tu cuenta.");
-      });
-    }, 0);
-  });
-  supabaseClient.auth.getSession().then(({ data, error }) => {
-    if (error) throw error;
-    return refreshAuthentication(data.session);
-  }).catch((error) => {
-    console.error("No se pudo recuperar la sesión.", error);
-    showToast("No se pudo comprobar tu sesión. Recarga la página e inténtalo de nuevo.");
-  });
-} else {
-  document.querySelector("#account-button").addEventListener("click", () => {
-    setAuthMessage("La autenticación no está disponible. Comprueba la configuración de Supabase.");
-  });
-}
+loadRemoteSetups();
