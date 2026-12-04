@@ -116,6 +116,82 @@ function getUserSetups() {
   }
 }
 
+const supabaseEnabled = Boolean(
+  window.SUPABASE_CONFIG?.url && window.SUPABASE_CONFIG?.anonKey &&
+  !window.SUPABASE_CONFIG.url.includes("TU-PROYECTO")
+);
+let remoteSetups = [];
+
+function supabaseFetch(path, options = {}) {
+  const { url, anonKey } = window.SUPABASE_CONFIG;
+  return fetch(`${url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: anonKey,
+      // Las claves nuevas (sb_publishable_...) no son JWT: solo van en "apikey".
+      ...(anonKey.startsWith("sb_") ? {} : { Authorization: `Bearer ${anonKey}` }),
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+}
+
+function rowToSetup(row) {
+  return {
+    id: String(row.id),
+    name: row.name,
+    author: row.author,
+    track: row.track,
+    session: row.session,
+    game: row.game,
+    date: row.date,
+    mode: row.mode,
+    setupType: row.setup_type || "",
+    description: row.description || "",
+    settings: row.settings || {},
+    userCreated: true
+  };
+}
+
+async function loadRemoteSetups() {
+  if (!supabaseEnabled) return;
+  try {
+    const response = await supabaseFetch("setups?select=*&order=created_at.desc&limit=500");
+    if (!response.ok) throw new Error(`Error ${response.status}`);
+    remoteSetups = (await response.json()).map(rowToSetup);
+    renderSetups();
+  } catch (error) {
+    console.error("No se pudieron cargar los setups de la comunidad.", error);
+    showToast("No se pudieron cargar los setups de la comunidad.");
+  }
+}
+
+async function saveRemoteSetup(setup) {
+  const response = await supabaseFetch("setups", {
+    method: "POST",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({
+      name: setup.name,
+      author: setup.author,
+      track: setup.track,
+      session: setup.session,
+      game: setup.game,
+      date: setup.date,
+      mode: setup.mode,
+      setup_type: setup.setupType,
+      description: setup.description,
+      settings: setup.settings
+    })
+  });
+  if (!response.ok) throw new Error(`Error ${response.status}: ${await response.text()}`);
+  const [row] = await response.json();
+  return rowToSetup(row);
+}
+
+function getCommunitySetups() {
+  return supabaseEnabled ? remoteSetups : [...getUserSetups()].reverse();
+}
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -127,7 +203,7 @@ function initials(name) {
 }
 
 function renderSetups() {
-  const setups = [...getUserSetups().reverse(), ...starterSetups];
+  const setups = [...getCommunitySetups(), ...starterSetups];
   const query = searchInput.value.trim().toLocaleLowerCase("es");
   const filtered = setups.filter((setup) => {
     const matchesTrack = activeTrack === "all" || setup.track === activeTrack;
@@ -153,7 +229,7 @@ function renderSetups() {
     </article>
   `).join("");
   emptyState.hidden = filtered.length !== 0;
-  const setupCount = getUserSetups().length;
+  const setupCount = getCommunitySetups().length;
   document.querySelector("#setup-count").textContent = String(setupCount);
   document.querySelector("#all-setup-count").textContent = String(setupCount);
 }
@@ -166,7 +242,7 @@ function showToast(message) {
 }
 
 function openSetup(id) {
-  const setup = [...getUserSetups(), ...starterSetups].find((item) => item.id === id);
+  const setup = [...getCommunitySetups(), ...starterSetups].find((item) => item.id === id);
   if (!setup) return;
   const groups = setup.mode === "fixed" ? [
     { title: "AERODINÁMICA · SALIDA Y BOXES", fields: ["fixedFrontWing", "fixedRearWing", "fixedPitFrontWing", "fixedPitRearWing"] },
@@ -287,7 +363,7 @@ creatorDialog.addEventListener("click", (event) => {
 detailDialog.addEventListener("click", (event) => {
   if (event.target === detailDialog) detailDialog.close();
 });
-document.querySelector("#creator-form").addEventListener("submit", (event) => {
+document.querySelector("#creator-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const values = new FormData(form);
@@ -316,14 +392,22 @@ document.querySelector("#creator-form").addEventListener("submit", (event) => {
     settings,
     userCreated: true
   };
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
   try {
-    const saved = getUserSetups();
-    localStorage.setItem(storageKey, JSON.stringify([...saved, setup]));
+    if (supabaseEnabled) {
+      remoteSetups = [await saveRemoteSetup(setup), ...remoteSetups];
+    } else {
+      const saved = getUserSetups();
+      localStorage.setItem(storageKey, JSON.stringify([...saved, setup]));
+    }
   } catch (error) {
     console.error("No se pudo guardar el setup.", error);
-    showToast("No se pudo guardar el setup en este navegador.");
+    showToast("No se pudo guardar el setup. Inténtalo de nuevo.");
+    submitButton.disabled = false;
     return;
   }
+  submitButton.disabled = false;
   form.reset();
   document.querySelector('[name="date"]').value = getLocalISODate();
   creatorDialog.close();
@@ -332,7 +416,7 @@ document.querySelector("#creator-form").addEventListener("submit", (event) => {
   document.querySelectorAll(".filter-chip").forEach((chip) => chip.classList.toggle("selected", chip.dataset.track === "all"));
   renderSetups();
   document.querySelector("#setups").scrollIntoView({ behavior: "smooth" });
-  showToast("¡Setup publicado! Ya aparece en la parrilla.");
+  showToast("¡Setup publicado! Ya aparece en la parrilla para todos.");
 });
 document.querySelectorAll(".filter-chip").forEach((chip) => {
   chip.addEventListener("click", () => {
@@ -416,3 +500,4 @@ document.querySelector("#fixed-preset").addEventListener("change", () => {
 document.querySelector('[name="fixedPitRearWing"]').value = document.querySelector("#fixedRearWing").value;
 document.querySelector("#fixedPitRearWing").textContent = document.querySelector("#fixedRearWing").value;
 renderSetups();
+loadRemoteSetups();
