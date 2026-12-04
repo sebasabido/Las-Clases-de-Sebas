@@ -1,6 +1,18 @@
 const starterSetups = [];
 
 const storageKey = "apex-garage-setups";
+const fixedWingSliders = [
+  { key: "fixedFrontWing", label: "Carga inicial · Delantera", min: 0, max: 50, step: 1, value: 25, range: "Mín. 0 — 50 Máx." },
+  { key: "fixedRearWing", label: "Carga inicial · Trasera", min: 0, max: 50, step: 1, value: 25, range: "Mín. 0 — 50 Máx." },
+  { key: "fixedPitFrontWing", label: "Post parada · Delantera", min: 0, max: 50, step: 1, value: 25, range: "Mín. 0 — 50 Máx." }
+];
+const fixedPresetAero = {
+  "Máxima carga aerodinámica": { front: 50, rear: 50 },
+  "Alta carga": { front: 38, rear: 38 },
+  "Equilibrado": { front: 25, rear: 25 },
+  "Velocidad punta": { front: 13, rear: 13 },
+  "Máxima velocidad punta": { front: 0, rear: 0 }
+};
 const sliderGroups = {
   aero: [
     { key: "frontWing", label: "Alerón delantero", min: 0, max: 50, step: 1, value: 40, range: "Mín. 0 — 50 Máx." },
@@ -46,11 +58,21 @@ const settingLabels = {
   frontRideHeight: "Altura delantera", rearRideHeight: "Altura trasera", brakePressure: "Presión de frenos",
   brakeBias: "Reparto de frenada", tyreFrontLeft: "Presión neumático delantero izq.",
   tyreFrontRight: "Presión neumático delantero der.", tyreRearLeft: "Presión neumático trasero izq.",
-  tyreRearRight: "Presión neumático trasero der."
+  tyreRearRight: "Presión neumático trasero der.", fixedFrontWing: "Carga inicial · Delantera",
+  fixedRearWing: "Carga inicial · Trasera", fixedPitFrontWing: "Post parada · Delantera",
+  fixedPitRearWing: "Post parada · Trasera", fixedTransmission: "Transmisión", fixedBrakes: "Frenos"
 };
 let activeTrack = "all";
 let showAllSetups = false;
 let toastTimer;
+let fixedPitFrontEdited = false;
+
+function getLocalISODate() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
 
 function formatSliderValue(slider, value) {
   const formatted = Number(value).toFixed(slider.decimals ?? 0);
@@ -73,7 +95,7 @@ function renderSliderGroup(group, targetId) {
 }
 
 function updateSlider(input) {
-  const slider = Object.values(sliderGroups).flat().find((item) => item.key === input.name);
+  const slider = [...Object.values(sliderGroups).flat(), ...fixedWingSliders].find((item) => item.key === input.name);
   if (!slider) return;
   const progress = ((Number(input.value) - slider.min) / (slider.max - slider.min)) * 100;
   input.style.setProperty("--range-progress", `${progress}%`);
@@ -117,7 +139,7 @@ function renderSetups() {
     <article class="setup-card ${setup.userCreated ? "user-card" : ""}" data-id="${escapeHTML(setup.id)}" tabindex="0" role="button" aria-label="Ver setup ${escapeHTML(setup.name)}">
       <div class="card-visual" data-track="${escapeHTML(setup.track)}">
         <span class="card-track-mark">${escapeHTML(setup.track.slice(0, 2).toUpperCase())}</span>
-        <span class="card-category">${setup.userCreated ? "Comunidad" : escapeHTML(setup.game || "F1 25")}</span>
+        <span class="card-category">${escapeHTML(setup.game || "F1 25")} · ${setup.mode === "fixed" ? "Fixed" : "No Fixed"}</span>
         <span class="card-session">${escapeHTML(setup.track)} &nbsp;·&nbsp; ${escapeHTML(setup.session || "Seco")}</span>
       </div>
       <div class="card-info">
@@ -146,7 +168,10 @@ function showToast(message) {
 function openSetup(id) {
   const setup = [...getUserSetups(), ...starterSetups].find((item) => item.id === id);
   if (!setup) return;
-  const groups = [
+  const groups = setup.mode === "fixed" ? [
+    { title: "AERODINÁMICA · PARQUE CERRADO", fields: ["fixedFrontWing", "fixedRearWing", "fixedPitFrontWing", "fixedPitRearWing"] },
+    { title: "TRANSMISIÓN Y FRENOS", fields: ["fixedTransmission", "fixedBrakes"] }
+  ] : [
     { title: "AERODINÁMICA Y TRANSMISIÓN", fields: ["frontWing", "rearWing", "onThrottle", "offThrottle"] },
     { title: "GEOMETRÍA Y SUSPENSIÓN", fields: ["frontCamber", "rearCamber", "frontToe", "rearToe", "frontSuspension", "rearSuspension", "frontAntiRoll", "rearAntiRoll", "frontRideHeight", "rearRideHeight"] },
     { title: "FRENOS", fields: ["brakeBias", "brakePressure"] },
@@ -157,14 +182,14 @@ function openSetup(id) {
     <div class="detail-heading">
       <div class="eyebrow">${escapeHTML(setup.track)} · ${escapeHTML(setup.session || "Seco")} · ${escapeHTML(setup.game || "F1 25")}</div>
       <h2 id="detail-title">${escapeHTML(setup.name)}</h2>
-      <div class="detail-subtitle">Compartido por ${escapeHTML(setup.author || "Piloto")}</div>
+      <div class="detail-subtitle">${setup.mode === "fixed" ? `Fixed · ${escapeHTML(setup.setupType || "Equilibrado")} · ` : "No Fixed · "}Compartido por ${escapeHTML(setup.author || "Piloto")}${setup.date ? ` · ${escapeHTML(setup.date)}` : ""}</div>
     </div>
     ${setup.description ? `<p class="detail-description">${escapeHTML(setup.description)}</p>` : ""}
     ${groups.map((group) => {
       const entries = group.fields.filter((key) => setup.settings?.[key] !== undefined && setup.settings[key] !== "");
       if (!entries.length) return "";
       return `<section class="detail-group"><h3>${group.title}</h3><div class="detail-values">${entries.map((key) => {
-        const slider = Object.values(sliderGroups).flat().find((item) => item.key === key);
+        const slider = [...Object.values(sliderGroups).flat(), ...fixedWingSliders].find((item) => item.key === key);
         const value = slider ? formatSliderValue(slider, setup.settings[key]) : setup.settings[key];
         return `<div class="detail-value"><span>${settingLabels[key]}</span><strong>${escapeHTML(value)}</strong></div>`;
       }).join("")}</div></section>`;
@@ -174,7 +199,7 @@ function openSetup(id) {
   detailDialog.showModal();
   detailContent.querySelector(".copy-setup").addEventListener("click", async () => {
     const text = `${setup.name} — ${setup.track} (${setup.session || "Seco"})\n${groups.map((group) => `${group.title}\n${group.fields.filter((key) => setup.settings?.[key] !== undefined && setup.settings[key] !== "").map((key) => {
-      const slider = Object.values(sliderGroups).flat().find((item) => item.key === key);
+      const slider = [...Object.values(sliderGroups).flat(), ...fixedWingSliders].find((item) => item.key === key);
       return `${settingLabels[key]}: ${slider ? formatSliderValue(slider, setup.settings[key]) : setup.settings[key]}`;
     }).join("\n")}`).filter((part) => !part.endsWith("\n")).join("\n\n")}`;
     try {
@@ -187,11 +212,75 @@ function openSetup(id) {
   });
 }
 
+function openCreator() {
+  const form = document.querySelector("#creator-form");
+  form.reset();
+  form.hidden = true;
+  document.querySelector("#setup-mode-step").hidden = false;
+  document.querySelector("#fixed-settings").hidden = true;
+  document.querySelector("#free-settings").hidden = true;
+  document.querySelector('[name="setupMode"]').value = "";
+  document.querySelector('[name="date"]').value = getLocalISODate();
+  fixedPitFrontEdited = false;
+  syncFixedPitWings();
+  applyFixedPreset();
+  creatorDialog.showModal();
+}
+
+function syncFixedPitWings() {
+  const frontWing = document.querySelector("#fixedFrontWing");
+  const rearWing = document.querySelector("#fixedRearWing");
+  const pitFrontWing = document.querySelector("#fixedPitFrontWing");
+  const pitRearWing = document.querySelector("#fixedPitRearWing");
+  const pitRearHidden = document.querySelector('[name="fixedPitRearWing"]');
+  if (!frontWing || !rearWing || !pitFrontWing || !pitRearWing || !pitRearHidden) return;
+  if (!fixedPitFrontEdited) {
+    pitFrontWing.value = frontWing.value;
+    updateSlider(pitFrontWing);
+  }
+  pitRearWing.textContent = rearWing.value;
+  pitRearHidden.value = rearWing.value;
+}
+
+function applyFixedPreset() {
+  const preset = fixedPresetAero[document.querySelector("#fixed-preset").value];
+  if (!preset) return;
+  const frontWing = document.querySelector("#fixedFrontWing");
+  const rearWing = document.querySelector("#fixedRearWing");
+  if (!frontWing || !rearWing) return;
+  frontWing.value = String(preset.front);
+  rearWing.value = String(preset.rear);
+  updateSlider(frontWing);
+  updateSlider(rearWing);
+  syncFixedPitWings();
+}
+
 document.querySelectorAll("[data-open-creator]").forEach((button) => {
-  button.addEventListener("click", () => creatorDialog.showModal());
+  button.addEventListener("click", openCreator);
 });
 document.querySelector("#close-creator").addEventListener("click", () => creatorDialog.close());
 document.querySelector("#close-detail").addEventListener("click", () => detailDialog.close());
+document.querySelector("#change-setup-mode").addEventListener("click", () => {
+  document.querySelector("#creator-form").hidden = true;
+  document.querySelector("#setup-mode-step").hidden = false;
+});
+document.querySelectorAll("[data-setup-mode]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const mode = button.dataset.setupMode;
+    const form = document.querySelector("#creator-form");
+    form.hidden = false;
+    document.querySelector("#setup-mode-step").hidden = true;
+    document.querySelector('[name="setupMode"]').value = mode;
+    document.querySelector("#selected-mode-label").textContent = mode === "fixed" ? "FIXED" : "NO FIXED";
+    document.querySelector("#fixed-settings").hidden = mode !== "fixed";
+    document.querySelector("#free-settings").hidden = mode !== "free";
+    const description = document.querySelector('[name="description"]');
+    description.placeholder = mode === "fixed" ? "Notas del setup, cambios de ala en boxes o consejos…" : "¿Qué sensaciones da? ¿Para qué estilo de pilotaje va mejor?";
+    document.querySelector("#description-field span").textContent = mode === "fixed" ? "Notas del setup" : "Descripción / notas";
+    if (mode === "fixed") applyFixedPreset();
+    form.scrollTop = 0;
+  });
+});
 creatorDialog.addEventListener("click", (event) => {
   if (event.target === creatorDialog) creatorDialog.close();
 });
@@ -202,10 +291,17 @@ document.querySelector("#creator-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const values = new FormData(form);
+  const mode = String(values.get("setupMode"));
   const settings = {};
-  Object.values(sliderGroups).flat().forEach((slider) => {
-    settings[slider.key] = String(values.get(slider.key));
-  });
+  if (mode === "fixed") {
+    ["fixedFrontWing", "fixedRearWing", "fixedPitFrontWing", "fixedPitRearWing", "fixedTransmission", "fixedBrakes"].forEach((key) => {
+      settings[key] = String(values.get(key));
+    });
+  } else {
+    Object.values(sliderGroups).flat().forEach((slider) => {
+      settings[slider.key] = String(values.get(slider.key));
+    });
+  }
   const setup = {
     id: `user-${Date.now()}`,
     name: String(values.get("name")).trim(),
@@ -213,6 +309,9 @@ document.querySelector("#creator-form").addEventListener("submit", (event) => {
     track: String(values.get("track")),
     session: String(values.get("session")),
     game: String(values.get("game")).trim() || "F1 25",
+    date: String(values.get("date")),
+    mode,
+    setupType: mode === "fixed" ? String(values.get("fixedPreset")) : "",
     description: String(values.get("description")).trim(),
     settings,
     userCreated: true
@@ -226,6 +325,7 @@ document.querySelector("#creator-form").addEventListener("submit", (event) => {
     return;
   }
   form.reset();
+  document.querySelector('[name="date"]').value = getLocalISODate();
   creatorDialog.close();
   activeTrack = "all";
   showAllSetups = true;
@@ -284,8 +384,21 @@ Object.entries(sliderGroups).forEach(([group, sliders]) => {
   const targetId = { aero: "aero-sliders", geometry: "geometry-sliders", brakes: "brakes-sliders", tyres: "tyres-sliders" }[group];
   renderSliderGroup(sliders, targetId);
 });
+renderSliderGroup(fixedWingSliders, "fixed-aero-sliders");
+document.querySelector("#fixed-aero-sliders").insertAdjacentHTML("beforeend", `
+  <div class="game-slider-row fixed-locked-row">
+    <span class="game-slider-label">Post parada · Trasera</span>
+    <span class="fixed-locked-value" aria-label="Ala trasera de boxes, bloqueada"><span aria-hidden="true">🔒</span> <output id="fixedPitRearWing"></output></span>
+    <span class="game-slider-range">Igual a la carga inicial</span>
+    <input type="hidden" name="fixedPitRearWing">
+  </div>
+`);
 document.querySelector("#creator-form").addEventListener("input", (event) => {
-  if (event.target.matches('input[type="range"]')) updateSlider(event.target);
+  if (event.target.matches('input[type="range"]')) {
+    updateSlider(event.target);
+    if (event.target.name === "fixedPitFrontWing") fixedPitFrontEdited = true;
+    if (["fixedFrontWing", "fixedRearWing"].includes(event.target.name)) syncFixedPitWings();
+  }
 });
 document.querySelector("#creator-form").addEventListener("click", (event) => {
   const stepButton = event.target.closest("[data-slider-step]");
@@ -296,4 +409,10 @@ document.querySelector("#creator-form").addEventListener("click", (event) => {
   slider.dispatchEvent(new Event("input", { bubbles: true }));
 });
 document.querySelectorAll('#creator-form input[type="range"]').forEach(updateSlider);
+document.querySelector("#fixed-preset").addEventListener("change", () => {
+  fixedPitFrontEdited = false;
+  applyFixedPreset();
+});
+document.querySelector('[name="fixedPitRearWing"]').value = document.querySelector("#fixedRearWing").value;
+document.querySelector("#fixedPitRearWing").textContent = document.querySelector("#fixedRearWing").value;
 renderSetups();

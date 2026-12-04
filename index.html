@@ -162,7 +162,31 @@
       </div>
       <button class="icon-button" id="close-creator" aria-label="Cerrar formulario">×</button>
     </div>
-    <form id="creator-form">
+    <section class="setup-mode-step" id="setup-mode-step" aria-labelledby="setup-mode-title">
+      <div class="mode-step-kicker">ANTES DE EMPEZAR · 01 / 01</div>
+      <h3 id="setup-mode-title">¿Qué tipo de setup vas a publicar?</h3>
+      <p>Elige el formato del reglaje. En Fixed solo aparecerán los valores que se pueden ajustar con parque cerrado.</p>
+      <div class="setup-mode-options">
+        <button class="setup-mode-option" type="button" data-setup-mode="fixed">
+          <span class="mode-option-icon">▰</span>
+          <strong>FIXED</strong>
+          <span>Aerodinámica de salida y boxes, transmisión y frenos.</span>
+          <span class="mode-option-arrow">↗</span>
+        </button>
+        <button class="setup-mode-option" type="button" data-setup-mode="free">
+          <span class="mode-option-icon">◈</span>
+          <strong>NO FIXED</strong>
+          <span>Todos los reglajes del coche, con controles deslizantes.</span>
+          <span class="mode-option-arrow">↗</span>
+        </button>
+      </div>
+    </section>
+    <form id="creator-form" hidden>
+      <div class="selected-mode-bar">
+        <span>FORMATO DE PUBLICACIÓN <strong id="selected-mode-label"></strong></span>
+        <button type="button" class="text-button" id="change-setup-mode">Cambiar</button>
+        <input type="hidden" name="setupMode" required>
+      </div>
       <div class="form-intro">Cuéntale a la comunidad cómo preparas el coche. Los campos con <b>*</b> son obligatorios.</div>
       <div class="form-grid form-grid-meta">
         <label class="field field-wide">Nombre del setup <b>*</b><input name="name" maxlength="48" placeholder="Ej. Monaco — clasificación agresiva" required></label>
@@ -186,16 +210,41 @@
         <label class="field">Juego
           <select name="game"><option>F1 25</option><option>F1 26</option></select>
         </label>
-        <label class="field field-wide">Descripción <textarea name="description" maxlength="180" rows="2" placeholder="¿Qué sensaciones da? ¿Para qué estilo de pilotaje va mejor?"></textarea></label>
+        <label class="field">Fecha de actualización <input name="date" type="date"></label>
+        <label class="field field-wide" id="description-field"><span>Descripción / notas</span><textarea name="description" maxlength="180" rows="2" placeholder="¿Qué sensaciones da? ¿Para qué estilo de pilotaje va mejor?"></textarea></label>
       </div>
-      <div class="form-section-title"><span>01</span> AERODINÁMICA Y TRANSMISIÓN</div>
-      <div class="game-settings-panel" id="aero-sliders"></div>
-      <div class="form-section-title"><span>02</span> GEOMETRÍA Y SUSPENSIÓN</div>
-      <div class="game-settings-panel" id="geometry-sliders"></div>
-      <div class="form-section-title"><span>03</span> FRENOS</div>
-      <div class="game-settings-panel" id="brakes-sliders"></div>
-      <div class="form-section-title"><span>04</span> PRESIÓN DE NEUMÁTICOS</div>
-      <div class="game-settings-panel" id="tyres-sliders"></div>
+      <div id="fixed-settings" hidden>
+        <div class="form-section-title"><span>01</span> AERODINÁMICA · PARQUE CERRADO</div>
+        <label class="field fixed-setup-type">Tipo de setup
+          <select name="fixedPreset" id="fixed-preset">
+            <option value="Máxima carga aerodinámica">Máxima carga aerodinámica</option>
+            <option value="Alta carga">Alta carga</option>
+            <option value="Equilibrado" selected>Equilibrado</option>
+            <option value="Velocidad punta">Velocidad punta</option>
+            <option value="Máxima velocidad punta">Máxima velocidad punta</option>
+          </select>
+        </label>
+        <div class="game-settings-panel" id="fixed-aero-sliders"></div>
+        <div class="form-section-title"><span>02</span> TRANSMISIÓN Y FRENOS</div>
+        <div class="form-grid fixed-value-grid">
+          <label class="field">Transmisión
+            <input name="fixedTransmission" type="number" step="any" value="100" inputmode="decimal">
+          </label>
+          <label class="field">Frenos
+            <input name="fixedBrakes" type="number" step="any" value="58" inputmode="decimal">
+          </label>
+        </div>
+      </div>
+      <div id="free-settings" hidden>
+        <div class="form-section-title"><span>01</span> AERODINÁMICA Y TRANSMISIÓN</div>
+        <div class="game-settings-panel" id="aero-sliders"></div>
+        <div class="form-section-title"><span>02</span> GEOMETRÍA Y SUSPENSIÓN</div>
+        <div class="game-settings-panel" id="geometry-sliders"></div>
+        <div class="form-section-title"><span>03</span> FRENOS</div>
+        <div class="game-settings-panel" id="brakes-sliders"></div>
+        <div class="form-section-title"><span>04</span> PRESIÓN DE NEUMÁTICOS</div>
+        <div class="game-settings-panel" id="tyres-sliders"></div>
+      </div>
       <div class="dialog-footer">
         <p>Tu setup se guardará en este navegador para que puedas verlo en la parrilla.</p>
         <button class="button button-primary" type="submit">Publicar setup <span aria-hidden="true">↗</span></button>
