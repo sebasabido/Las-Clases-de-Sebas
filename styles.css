@@ -33,6 +33,8 @@ button { color: inherit; }
 .nav-link:hover, .nav-link.active { color: #fff; }
 .nav-link.active::after { content: ""; height: 2px; position: absolute; bottom: 0; left: 0; right: 0; background: var(--purple); }
 .header-actions { display: flex; align-items: center; gap: 14px; }
+.account-button, .admin-button { min-height: 34px; padding: 0 11px; font-size: 9px; white-space: nowrap; }
+.admin-button { border-color: #51416f; color: #d3baff; }
 .discord-link { display: flex; align-items: center; gap: 9px; color: #d3d4d7; font-size: 11px; font-weight: 700; }
 .discord-link svg, .discord-cta svg { width: 17px; fill: currentColor; }
 .discord-link:hover { color: white; }
@@ -151,8 +153,8 @@ kbd { color: #777981; font-size: 8px; }
 .footer-meta { color: #62646b; font-size: 8px; letter-spacing: 1px; }
 
 dialog { color: var(--text); }
-.creator-dialog, .detail-dialog { width: min(700px, calc(100% - 28px)); max-height: min(90vh, 900px); padding: 0; overflow: auto; border: 1px solid #35373e; background: #101115; box-shadow: 0 25px 100px rgba(0,0,0,.75); }
-.creator-dialog::backdrop, .detail-dialog::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(5px); }
+.creator-dialog, .detail-dialog, .account-dialog, .admin-dialog { width: min(700px, calc(100% - 28px)); max-height: min(90vh, 900px); padding: 0; overflow: auto; border: 1px solid #35373e; background: #101115; box-shadow: 0 25px 100px rgba(0,0,0,.75); }
+.creator-dialog::backdrop, .detail-dialog::backdrop, .account-dialog::backdrop, .admin-dialog::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(5px); }
 [hidden] { display: none !important; }
 .dialog-header { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 21px 25px 18px; border-bottom: 1px solid var(--line); background: #101115; }
 .dialog-header h2 { font-size: 30px; }
@@ -203,6 +205,26 @@ dialog { color: var(--text); }
 .game-slider-range { color: #a7a9af; font-size: 9px; text-align: right; white-space: nowrap; }
 .dialog-footer { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 26px; padding-top: 18px; border-top: 1px solid #2a2c32; }
 .dialog-footer p { max-width: 310px; margin: 0; color: #81838a; font-size: 9px; line-height: 1.6; }
+.account-dialog, .admin-dialog { width: min(480px, calc(100% - 28px)); }
+.account-content, .admin-content { padding: 22px 25px 25px; }
+.account-intro { margin: 0 0 18px; color: #a6a7ad; font-size: 11px; line-height: 1.7; }
+.account-intro strong { color: #f3f2ef; overflow-wrap: anywhere; }
+.auth-provider-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.auth-provider { min-height: 40px; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 21px 0 17px; color: #797b83; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+.auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: #2b2d33; }
+.auth-submit { width: 100%; margin-top: 12px; }
+.verification-code-field { margin-top: 15px; }
+.auth-message { min-height: 16px; margin: 14px 0 0; color: #c6b0ff; font-size: 10px; line-height: 1.6; }
+.admin-content { padding-top: 19px; }
+.admin-setup { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #2b2d33; }
+.admin-setup-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.admin-setup-copy strong { overflow: hidden; color: #f0efed; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-setup-copy span { overflow: hidden; color: #a2a3a9; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-setup-copy small { color: var(--purple); font-size: 8px; }
+.admin-setup-actions { display: flex; flex: 0 0 auto; gap: 6px; }
+.admin-setup-actions .button { min-height: 31px; padding: 0 9px; font-size: 8px; }
+.admin-empty { padding: 15px 0; color: #999ba2; font-size: 10px; }
 .detail-dialog { width: min(570px, calc(100% - 28px)); position: relative; }
 .detail-content { padding: 27px; }
 .detail-close { position: absolute; top: 17px; right: 17px; }
@@ -236,6 +258,8 @@ dialog { color: var(--text); }
   .nav-link.active::after { width: 25px; right: auto; }
   .discord-link span { display: none; }
   .discord-link svg { width: 21px; }
+  .header-actions { gap: 7px; }
+  .account-button, .admin-button { min-height: 31px; padding: 0 7px; font-size: 8px; }
   .menu-toggle { display: block; }
   .hero { min-height: 590px; align-items: flex-start; padding: 66px 7% 75px; }
   .hero-content { max-width: 100%; }
@@ -290,6 +314,10 @@ dialog { color: var(--text); }
   .dialog-footer { align-items: flex-start; flex-direction: column; }
   .dialog-footer .button { align-self: stretch; }
   .detail-content { padding: 22px 17px; }
+  .account-content, .admin-content { padding: 19px 17px 21px; }
+  .admin-setup { align-items: flex-start; flex-direction: column; }
+  .admin-setup-actions { align-self: stretch; }
+  .admin-setup-actions .button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }

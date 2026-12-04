@@ -9,9 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="config.js?v=1" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -29,6 +30,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.2a18.7 18.7 0 0 0-4.6-1.4l-.6 1.2a17.2 17.2 0 0 0-5 0L8.9 3.8a18.7 18.7 0 0 0-4.6 1.4C1.4 9.5.6 13.7 1 17.8a18.8 18.8 0 0 0 5.7 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.4 13.4 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a18.8 18.8 0 0 0 5.7-2.9c.5-4.8-.8-8.9-3.3-12.6ZM8.7 14.8c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 .9 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 .9 2 2.2-.9 2.2-2 2.2Z"/></svg>
         <span>Únete al Discord</span>
       </a>
+      <button class="button button-outline account-button" id="account-button" type="button">Iniciar sesión</button>
+      <button class="button button-outline admin-button" id="admin-button" type="button" hidden>Revisar setups</button>
       <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
         <span></span><span></span>
       </button>
@@ -127,8 +130,8 @@
       </div>
       <div class="banner-steps">
         <div class="step"><span>01</span><div><strong>AJUSTA</strong><p>Configura el coche a tu manera.</p></div></div>
-        <div class="step"><span>02</span><div><strong>PUBLICA</strong><p>Añade circuito, condiciones y tu setup.</p></div></div>
-        <div class="step"><span>03</span><div><strong>COMPARTE</strong><p>Ayuda a la comunidad a ir más rápido.</p></div></div>
+        <div class="step"><span>02</span><div><strong>PUBLICA</strong><p>Añade circuito, condiciones y envíalo a revisión.</p></div></div>
+        <div class="step"><span>03</span><div><strong>COMPARTE</strong><p>Cuando se apruebe, ayudará a toda la comunidad.</p></div></div>
       </div>
     </section>
 
@@ -242,8 +245,8 @@
         <div class="game-settings-panel" id="tyres-sliders"></div>
       </div>
       <div class="dialog-footer">
-        <p>Tu setup se publicará para toda la comunidad.</p>
-        <button class="button button-primary" type="submit">Publicar setup <span aria-hidden="true">↗</span></button>
+        <p>Un administrador revisará tu setup antes de publicarlo.</p>
+        <button class="button button-primary" type="submit">Enviar a revisión <span aria-hidden="true">↗</span></button>
       </div>
     </form>
   </dialog>
@@ -251,6 +254,53 @@
   <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
     <div class="detail-content" id="detail-content"></div>
     <button class="icon-button detail-close" id="close-detail" aria-label="Cerrar detalles">×</button>
+  </dialog>
+  <dialog class="account-dialog" id="auth-dialog" aria-labelledby="auth-title">
+    <div class="dialog-header">
+      <div>
+        <div class="eyebrow section-eyebrow">CUENTA DE PILOTO</div>
+        <h2 id="auth-title">ÚNETE A <span>LA COMUNIDAD</span></h2>
+      </div>
+      <button class="icon-button" id="close-auth" aria-label="Cerrar">×</button>
+    </div>
+    <div class="account-content">
+      <div id="signed-out-panel">
+        <p class="account-intro">Inicia sesión o crea una cuenta para enviar setups a revisión.</p>
+        <div class="auth-provider-list">
+          <button class="button button-outline auth-provider" type="button" data-provider="google">Continuar con Google</button>
+          <button class="button button-outline auth-provider" type="button" data-provider="discord">Continuar con Discord</button>
+        </div>
+        <div class="auth-divider"><span>O CON TU CORREO</span></div>
+        <form id="email-auth-form">
+          <label class="field">Correo electrónico
+            <input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
+          </label>
+          <button class="button button-primary auth-submit" id="send-email-code" type="submit">Enviar código de verificación</button>
+          <label class="field verification-code-field" id="verification-code-field" hidden>Código de verificación
+            <input id="auth-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" placeholder="Código del correo">
+          </label>
+          <button class="button button-primary auth-submit" id="verify-email-code" type="button" hidden>Verificar código</button>
+        </form>
+      </div>
+      <div id="signed-in-panel" hidden>
+        <p class="account-intro">Sesión iniciada como <strong id="account-email"></strong>.</p>
+        <button class="button button-outline" id="sign-out-button" type="button">Cerrar sesión</button>
+      </div>
+      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+  <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-title">
+    <div class="dialog-header">
+      <div>
+        <div class="eyebrow section-eyebrow">MODERACIÓN</div>
+        <h2 id="admin-title">REVISAR <span>SETUPS</span></h2>
+      </div>
+      <button class="icon-button" id="close-admin" aria-label="Cerrar">×</button>
+    </div>
+    <div class="admin-content">
+      <p class="account-intro">Los setups pendientes no aparecen en la web hasta que los apruebes.</p>
+      <div id="admin-setup-list" aria-live="polite"></div>
+    </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
