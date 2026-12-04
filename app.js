@@ -139,7 +139,7 @@ function renderSetups() {
     <article class="setup-card ${setup.userCreated ? "user-card" : ""}" data-id="${escapeHTML(setup.id)}" tabindex="0" role="button" aria-label="Ver setup ${escapeHTML(setup.name)}">
       <div class="card-visual" data-track="${escapeHTML(setup.track)}">
         <span class="card-track-mark">${escapeHTML(setup.track.slice(0, 2).toUpperCase())}</span>
-        <span class="card-category">${escapeHTML(setup.game || "F1 25")} · ${setup.mode === "fixed" ? "Fixed" : "No Fixed"}</span>
+        <span class="card-category">${escapeHTML(setup.game || "F1 25")} · ${setup.mode === "fixed" ? "Fixed" : "Completo"}</span>
         <span class="card-session">${escapeHTML(setup.track)} &nbsp;·&nbsp; ${escapeHTML(setup.session || "Seco")}</span>
       </div>
       <div class="card-info">
@@ -169,7 +169,7 @@ function openSetup(id) {
   const setup = [...getUserSetups(), ...starterSetups].find((item) => item.id === id);
   if (!setup) return;
   const groups = setup.mode === "fixed" ? [
-    { title: "AERODINÁMICA · PARQUE CERRADO", fields: ["fixedFrontWing", "fixedRearWing", "fixedPitFrontWing", "fixedPitRearWing"] },
+    { title: "AERODINÁMICA · SALIDA Y BOXES", fields: ["fixedFrontWing", "fixedRearWing", "fixedPitFrontWing", "fixedPitRearWing"] },
     { title: "TRANSMISIÓN Y FRENOS", fields: ["fixedTransmission", "fixedBrakes"] }
   ] : [
     { title: "AERODINÁMICA Y TRANSMISIÓN", fields: ["frontWing", "rearWing", "onThrottle", "offThrottle"] },
@@ -182,7 +182,7 @@ function openSetup(id) {
     <div class="detail-heading">
       <div class="eyebrow">${escapeHTML(setup.track)} · ${escapeHTML(setup.session || "Seco")} · ${escapeHTML(setup.game || "F1 25")}</div>
       <h2 id="detail-title">${escapeHTML(setup.name)}</h2>
-      <div class="detail-subtitle">${setup.mode === "fixed" ? `Fixed · ${escapeHTML(setup.setupType || "Equilibrado")} · ` : "No Fixed · "}Compartido por ${escapeHTML(setup.author || "Piloto")}${setup.date ? ` · ${escapeHTML(setup.date)}` : ""}</div>
+      <div class="detail-subtitle">${setup.mode === "fixed" ? `Fixed · ${escapeHTML(setup.setupType || "Equilibrado")} · ` : "Completo · "}Compartido por ${escapeHTML(setup.author || "Piloto")}${setup.date ? ` · ${escapeHTML(setup.date)}` : ""}</div>
     </div>
     ${setup.description ? `<p class="detail-description">${escapeHTML(setup.description)}</p>` : ""}
     ${groups.map((group) => {
@@ -264,22 +264,22 @@ document.querySelector("#change-setup-mode").addEventListener("click", () => {
   document.querySelector("#creator-form").hidden = true;
   document.querySelector("#setup-mode-step").hidden = false;
 });
-document.querySelectorAll("[data-setup-mode]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const mode = button.dataset.setupMode;
-    const form = document.querySelector("#creator-form");
-    form.hidden = false;
-    document.querySelector("#setup-mode-step").hidden = true;
-    document.querySelector('[name="setupMode"]').value = mode;
-    document.querySelector("#selected-mode-label").textContent = mode === "fixed" ? "FIXED" : "NO FIXED";
-    document.querySelector("#fixed-settings").hidden = mode !== "fixed";
-    document.querySelector("#free-settings").hidden = mode !== "free";
-    const description = document.querySelector('[name="description"]');
-    description.placeholder = mode === "fixed" ? "Notas del setup, cambios de ala en boxes o consejos…" : "¿Qué sensaciones da? ¿Para qué estilo de pilotaje va mejor?";
-    document.querySelector("#description-field span").textContent = mode === "fixed" ? "Notas del setup" : "Descripción / notas";
-    if (mode === "fixed") applyFixedPreset();
-    form.scrollTop = 0;
-  });
+creatorDialog.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-setup-mode]");
+  if (!button) return;
+  const mode = button.dataset.setupMode;
+  const form = document.querySelector("#creator-form");
+  form.hidden = false;
+  document.querySelector("#setup-mode-step").hidden = true;
+  document.querySelector('[name="setupMode"]').value = mode;
+  document.querySelector("#selected-mode-label").textContent = mode === "fixed" ? "FIXED" : "COMPLETO";
+  document.querySelector("#fixed-settings").hidden = mode !== "fixed";
+  document.querySelector("#free-settings").hidden = mode !== "free";
+  const description = document.querySelector('[name="description"]');
+  description.placeholder = mode === "fixed" ? "Notas del setup, cambios de ala en boxes o consejos…" : "¿Qué sensaciones da? ¿Para qué estilo de pilotaje va mejor?";
+  document.querySelector("#description-field span").textContent = mode === "fixed" ? "Notas del setup" : "Descripción / notas";
+  if (mode === "fixed") applyFixedPreset();
+  form.scrollTop = 0;
 });
 creatorDialog.addEventListener("click", (event) => {
   if (event.target === creatorDialog) creatorDialog.close();

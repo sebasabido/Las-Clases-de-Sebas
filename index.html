@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -163,21 +163,16 @@
       <button class="icon-button" id="close-creator" aria-label="Cerrar formulario">×</button>
     </div>
     <section class="setup-mode-step" id="setup-mode-step" aria-labelledby="setup-mode-title">
-      <div class="mode-step-kicker">ANTES DE EMPEZAR · 01 / 01</div>
-      <h3 id="setup-mode-title">¿Qué tipo de setup vas a publicar?</h3>
-      <p>Elige el formato del reglaje. En Fixed solo aparecerán los valores que se pueden ajustar con parque cerrado.</p>
+      <div class="mode-step-kicker">TIPO DE SETUP</div>
+      <h3 id="setup-mode-title">Elige el formato</h3>
       <div class="setup-mode-options">
-        <button class="setup-mode-option" type="button" data-setup-mode="fixed">
-          <span class="mode-option-icon">▰</span>
+        <button class="setup-mode-option" type="button" data-setup-mode="fixed" aria-label="Crear setup Fixed">
+          <span class="mode-option-icon" aria-hidden="true">▰</span>
           <strong>FIXED</strong>
-          <span>Aerodinámica de salida y boxes, transmisión y frenos.</span>
-          <span class="mode-option-arrow">↗</span>
         </button>
-        <button class="setup-mode-option" type="button" data-setup-mode="free">
-          <span class="mode-option-icon">◈</span>
-          <strong>NO FIXED</strong>
-          <span>Todos los reglajes del coche, con controles deslizantes.</span>
-          <span class="mode-option-arrow">↗</span>
+        <button class="setup-mode-option" type="button" data-setup-mode="free" aria-label="Crear setup Completo">
+          <span class="mode-option-icon" aria-hidden="true">◈</span>
+          <strong>COMPLETO</strong>
         </button>
       </div>
     </section>
@@ -214,7 +209,7 @@
         <label class="field field-wide" id="description-field"><span>Descripción / notas</span><textarea name="description" maxlength="180" rows="2" placeholder="¿Qué sensaciones da? ¿Para qué estilo de pilotaje va mejor?"></textarea></label>
       </div>
       <div id="fixed-settings" hidden>
-        <div class="form-section-title"><span>01</span> AERODINÁMICA · PARQUE CERRADO</div>
+        <div class="form-section-title"><span>01</span> AERODINÁMICA · SALIDA Y BOXES</div>
         <label class="field fixed-setup-type">Tipo de setup
           <select name="fixedPreset" id="fixed-preset">
             <option value="Máxima carga aerodinámica">Máxima carga aerodinámica</option>

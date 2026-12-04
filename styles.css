@@ -164,12 +164,10 @@ dialog { color: var(--text); }
 .setup-mode-step h3 { margin: 10px 0 7px; font: 700 25px/.98 var(--display); }
 .setup-mode-step > p { max-width: 470px; margin-bottom: 21px; color: #92949a; font-size: 10px; line-height: 1.7; }
 .setup-mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.setup-mode-option { min-height: 151px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; position: relative; border: 1px solid #353740; background: linear-gradient(145deg, #1a1b22, #121318); text-align: left; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+.setup-mode-option { min-height: 82px; padding: 14px; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; border: 1px solid #353740; background: linear-gradient(145deg, #1a1b22, #121318); text-align: center; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
 .setup-mode-option:hover, .setup-mode-option:focus-visible { transform: translateY(-2px); border-color: var(--purple); background: linear-gradient(145deg, #211831, #141319); outline: none; }
-.mode-option-icon { margin-bottom: 11px; color: var(--purple); font-size: 21px; }
+.mode-option-icon { color: var(--purple); font-size: 18px; }
 .setup-mode-option strong { color: #f3f2ef; font: 700 17px var(--display); letter-spacing: .8px; }
-.setup-mode-option > span:not(.mode-option-icon):not(.mode-option-arrow) { max-width: 220px; margin-top: 5px; color: #92949a; font-size: 9px; line-height: 1.6; }
-.mode-option-arrow { position: absolute; top: 14px; right: 15px; color: var(--purple); font-size: 14px; }
 #creator-form { padding: 20px 25px 23px; }
 .selected-mode-bar { display: flex; justify-content: space-between; align-items: center; margin: -2px 0 16px; padding: 9px 11px; border: 1px solid #383142; background: #17141e; color: #92949a; font-size: 8px; font-weight: 600; letter-spacing: .8px; }
 .selected-mode-bar strong { margin-left: 6px; color: var(--purple); }
@@ -278,8 +276,9 @@ dialog { color: var(--text); }
   .dialog-header { padding: 18px 17px 15px; }
   .dialog-header h2 { font-size: 27px; }
   .setup-mode-step { padding: 22px 17px; }
-  .setup-mode-options { grid-template-columns: 1fr; }
-  .setup-mode-option { min-height: 125px; }
+  .setup-mode-options { gap: 8px; }
+  .setup-mode-option { min-height: 66px; padding: 10px 6px; gap: 6px; }
+  .setup-mode-option strong { font-size: 14px; }
   #creator-form { padding: 17px; }
   .form-grid { grid-template-columns: 1fr; }
   .field-wide { grid-column: auto; }
