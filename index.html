@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a0d">
+  <meta name="description" content="Las clases de Sebas: encuentra, crea y comparte setups de Fórmula 1 con la comunidad.">
+  <title>Las clases de Sebas — setups de F1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Las clases de Sebas, inicio">
+      <span class="brand-mark">S</span>
+      <span class="brand-name">LAS CLASES<span>DE SEBAS</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a class="nav-link active" href="#setups">Setups</a>
+      <a class="nav-link" href="#como-funciona">La comunidad</a>
+      <a class="nav-link" href="#clases">Clases</a>
+    </nav>
+    <div class="header-actions">
+      <a class="discord-link" href="https://discord.gg/mkMTaRwGZH" target="_blank" rel="noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.2a18.7 18.7 0 0 0-4.6-1.4l-.6 1.2a17.2 17.2 0 0 0-5 0L8.9 3.8a18.7 18.7 0 0 0-4.6 1.4C1.4 9.5.6 13.7 1 17.8a18.8 18.8 0 0 0 5.7 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.4 13.4 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a18.8 18.8 0 0 0 5.7-2.9c.5-4.8-.8-8.9-3.3-12.6ZM8.7 14.8c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 .9 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 .9 2 2.2-.9 2.2-2 2.2Z"/></svg>
+        <span>Únete al Discord</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span class="live-dot"></span> TU PRÓXIMA VUELTA EMPIEZA AQUÍ</div>
+        <h1>Encuentra<br><span>la velocidad.</span></h1>
+        <p>Setups hechos por pilotos, para pilotos. Encuentra el equilibrio perfecto, compártelo con la comunidad y sal a pista.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#setups">Explorar setups <span aria-hidden="true">↗</span></a>
+          <button class="button button-quiet" data-open-creator><span class="plus">＋</span> Crear un setup</button>
+        </div>
+        <div class="hero-stats" aria-label="Estadísticas de la comunidad">
+          <div><strong id="setup-count">0</strong><small>SETUPS PUBLICADOS</small></div>
+          <div><strong>24</strong><small>CIRCUITOS</small></div>
+          <div><strong>100<span>%</span></strong><small>HECHO POR LA COMUNIDAD</small></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-glow"></div>
+        <div class="track-line track-line-one"></div>
+        <div class="track-line track-line-two"></div>
+        <svg class="garage-tools" viewBox="0 0 440 360" role="img" aria-label="Llave inglesa y martillo cruzados, símbolo de garaje">
+          <defs>
+            <linearGradient id="tool-metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e0d0ff"/>
+              <stop offset=".48" stop-color="#a875ff"/>
+              <stop offset="1" stop-color="#6137b7"/>
+            </linearGradient>
+            <filter id="tool-shadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="10"/>
+            </filter>
+          </defs>
+          <ellipse cx="220" cy="190" rx="150" ry="134" fill="#a875ff" opacity=".09" filter="url(#tool-shadow)"/>
+          <g transform="rotate(-43 210 180)" fill="url(#tool-metal)" stroke="#e0d0ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M190 306V171c-28-11-48-38-48-69 0-30 18-56 46-67v47l22 14 22-14V35c28 11 46 37 46 67 0 31-20 58-48 69v135c0 12-9 22-20 22s-20-10-20-22Z"/>
+          </g>
+          <g transform="rotate(43 220 180)" fill="url(#tool-metal)" stroke="#e0d0ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M194 78h32v229c0 12-7 20-16 20s-16-8-16-20V78Z"/>
+            <path d="M151 76V51c0-12 10-20 22-17l21 6V25h32v15l21-6c12-3 22 5 22 17v25c0 10-7 17-17 17H168c-10 0-17-7-17-17Z"/>
+          </g>
+          <circle cx="220" cy="180" r="12" fill="#151019" stroke="#e0d0ff" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="hero-bottom-label"><span>SIM RACING · F1 SETUP COMMUNITY</span><span>SCROLL TO EXPLORE ↓</span></div>
+    </section>
+
+    <section class="setups-section section-wrap" id="setups">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow section-eyebrow">LA PARRILLA DE LA COMUNIDAD</div>
+          <h2>SETUPS <span>DESTACADOS</span></h2>
+        </div>
+        <button class="button button-outline" data-open-creator><span class="plus">＋</span> Publica el tuyo</button>
+      </div>
+      <div class="toolbar">
+        <div class="filter-list" role="group" aria-label="Filtrar por circuito">
+          <button class="filter-chip selected" data-track="all">Todos <span id="all-setup-count">0</span></button>
+          <button class="filter-chip" data-track="Monaco">Monaco</button>
+          <button class="filter-chip" data-track="Silverstone">Silverstone</button>
+          <button class="filter-chip" data-track="Spa">Spa</button>
+          <button class="filter-chip" data-track="Monza">Monza</button>
+        </div>
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <input id="setup-search" type="search" placeholder="Buscar circuito o piloto…" aria-label="Buscar setup">
+          <kbd>⌘ K</kbd>
+        </label>
+      </div>
+      <div class="setup-grid" id="setup-grid" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <span>◌</span>
+        <h3>No hay setups por aquí todavía</h3>
+        <p>Prueba otro circuito o publica el primero.</p>
+        <button class="button button-outline" data-open-creator>Crear un setup</button>
+      </div>
+      <div class="load-more-wrap">
+        <span class="load-rule"></span>
+        <button class="text-button" id="show-all">Ver todos los setups <span aria-hidden="true">→</span></button>
+        <span class="load-rule"></span>
+      </div>
+    </section>
+
+    <section class="creator-banner" id="como-funciona">
+      <div class="banner-mark" aria-hidden="true">S</div>
+      <div class="banner-copy">
+        <div class="eyebrow">TU GARAJE. TUS REGLAS.</div>
+        <h2>Un buen setup<br>se comparte.</h2>
+        <p>¿Has encontrado ese balance que te hace volar? Guárdalo y pásalo a otros pilotos. Solo necesitas el circuito, tus reglajes y un nombre.</p>
+        <button class="button button-primary" data-open-creator>Crear y compartir <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="banner-steps">
+        <div class="step"><span>01</span><div><strong>AJUSTA</strong><p>Configura el coche a tu manera.</p></div></div>
+        <div class="step"><span>02</span><div><strong>PUBLICA</strong><p>Añade circuito, condiciones y tu setup.</p></div></div>
+        <div class="step"><span>03</span><div><strong>COMPARTE</strong><p>Ayuda a la comunidad a ir más rápido.</p></div></div>
+      </div>
+    </section>
+
+    <section class="classes-section section-wrap" id="clases">
+      <div class="classes-icon" aria-hidden="true">◉</div>
+      <div class="classes-copy">
+        <div class="eyebrow section-eyebrow">APRENDE CON EL EQUIPO</div>
+        <h2>MEJORA TU PILOTAJE.<br><span>NO SOLO EL COCHE.</span></h2>
+        <p>Únete a nuestro Discord para conocer las clases, resolver dudas de setup y encontrar gente con quien rodar.</p>
+      </div>
+      <a class="button button-primary discord-cta" href="https://discord.gg/mkMTaRwGZH" target="_blank" rel="noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.2a18.7 18.7 0 0 0-4.6-1.4l-.6 1.2a17.2 17.2 0 0 0-5 0L8.9 3.8a18.7 18.7 0 0 0-4.6 1.4C1.4 9.5.6 13.7 1 17.8a18.8 18.8 0 0 0 5.7 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.4 13.4 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a18.8 18.8 0 0 0 5.7-2.9c.5-4.8-.8-8.9-3.3-12.6ZM8.7 14.8c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 .9 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 .9 2 2.2-.9 2.2-2 2.2Z"/></svg>
+        Unirme al Discord <span aria-hidden="true">↗</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#">
+      <span class="brand-mark">S</span>
+      <span class="brand-name">LAS CLASES<span>DE SEBAS</span></span>
+    </a>
+    <p>Hecho para los que siempre buscan una décima más.</p>
+    <span class="footer-meta">© 2025 LAS CLASES DE SEBAS · COMUNIDAD F1</span>
+  </footer>
+
+  <dialog class="creator-dialog" id="creator-dialog" aria-labelledby="creator-title">
+    <div class="dialog-header">
+      <div>
+        <div class="eyebrow section-eyebrow">COMPARTE TU CONFIGURACIÓN</div>
+        <h2 id="creator-title">CREA TU <span>SETUP</span></h2>
+      </div>
+      <button class="icon-button" id="close-creator" aria-label="Cerrar formulario">×</button>
+    </div>
+    <form id="creator-form">
+      <div class="form-intro">Cuéntale a la comunidad cómo preparas el coche. Los campos con <b>*</b> son obligatorios.</div>
+      <div class="form-grid form-grid-meta">
+        <label class="field field-wide">Nombre del setup <b>*</b><input name="name" maxlength="48" placeholder="Ej. Monaco — clasificación agresiva" required></label>
+        <label class="field">Tu nombre de piloto <b>*</b><input name="author" maxlength="24" placeholder="Ej. AlexRacing" required></label>
+        <label class="field">Circuito <b>*</b>
+          <select name="track" required>
+            <option value="">Selecciona un circuito</option>
+            <option>Australia (Melbourne)</option><option>China (Shanghai)</option><option>Japón (Suzuka)</option>
+            <option>Bahréin (Sakhir)</option><option>Arabia Saudí (Jeddah)</option><option>Miami</option>
+            <option>Canadá (Montreal)</option><option>Monaco</option><option>España (Barcelona)</option>
+            <option>Austria (Spielberg)</option><option>Gran Bretaña (Silverstone)</option><option>Bélgica (Spa-Francorchamps)</option>
+            <option>Hungría (Hungaroring)</option><option>Países Bajos (Zandvoort)</option><option>Italia (Monza)</option>
+            <option>España (Madrid - MADRING)</option><option>Azerbaiyán (Baku)</option><option>Singapur</option>
+            <option>Estados Unidos (Austin)</option><option>México (Ciudad de México)</option><option>São Paulo (Interlagos)</option>
+            <option>Las Vegas</option><option>Qatar (Lusail)</option><option>Abu Dhabi (Yas Marina)</option>
+          </select>
+        </label>
+        <label class="field">Sesión
+          <select name="session"><option>Seco</option><option>Mojado</option><option>Clasificación</option><option>Carrera</option><option>Contrarreloj</option></select>
+        </label>
+        <label class="field">Juego
+          <select name="game"><option>F1 25</option><option>F1 26</option></select>
+        </label>
+        <label class="field field-wide">Descripción <textarea name="description" maxlength="180" rows="2" placeholder="¿Qué sensaciones da? ¿Para qué estilo de pilotaje va mejor?"></textarea></label>
+      </div>
+      <div class="form-section-title"><span>01</span> AERODINÁMICA Y TRANSMISIÓN</div>
+      <div class="game-settings-panel" id="aero-sliders"></div>
+      <div class="form-section-title"><span>02</span> GEOMETRÍA Y SUSPENSIÓN</div>
+      <div class="game-settings-panel" id="geometry-sliders"></div>
+      <div class="form-section-title"><span>03</span> FRENOS</div>
+      <div class="game-settings-panel" id="brakes-sliders"></div>
+      <div class="form-section-title"><span>04</span> PRESIÓN DE NEUMÁTICOS</div>
+      <div class="game-settings-panel" id="tyres-sliders"></div>
+      <div class="dialog-footer">
+        <p>Tu setup se guardará en este navegador para que puedas verlo en la parrilla.</p>
+        <button class="button button-primary" type="submit">Publicar setup <span aria-hidden="true">↗</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="detail-content" id="detail-content"></div>
+    <button class="icon-button detail-close" id="close-detail" aria-label="Cerrar detalles">×</button>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
