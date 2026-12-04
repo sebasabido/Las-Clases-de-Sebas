@@ -92,7 +92,6 @@ kbd { color: #777981; font-size: 8px; }
 .setup-card { overflow: hidden; border: 1px solid #292b31; background: #111216; transition: border-color .2s, transform .2s; cursor: pointer; }
 .setup-card:hover { border-color: #595b63; transform: translateY(-3px); }
 .card-visual { position: relative; height: 151px; overflow: hidden; background: radial-gradient(ellipse at 75% 90%, rgba(240,68,56,.26), transparent 37%), linear-gradient(135deg, #24252b, #101115 69%); }
-.card-visual::before { content: ""; position: absolute; width: 80%; height: 35%; left: 12%; top: 34%; transform: skew(-19deg) rotate(-8deg); background: linear-gradient(160deg, transparent 0 8%, #7544d6 9% 17%, #131519 18% 24%, #a875ff 25% 63%, #6134b8 64% 72%, #141519 73%); clip-path: polygon(3% 70%, 13% 55%, 33% 44%, 45% 21%, 61% 16%, 74% 40%, 95% 47%, 100% 69%, 88% 75%, 82% 94%, 70% 94%, 67% 71%, 31% 73%, 27% 94%, 15% 94%, 13% 73%); filter: drop-shadow(0 14px 12px rgba(0,0,0,.8)); }
 .card-visual::after { content: ""; position: absolute; height: 1px; left: 0; right: 0; bottom: 25px; background: linear-gradient(90deg, transparent, rgba(240,68,56,.7), transparent); box-shadow: 0 0 12px rgba(240,68,56,.4); }
 .card-visual[data-track="Monaco"] { background: radial-gradient(ellipse at 70% 10%, rgba(227,177,106,.17), transparent 32%), linear-gradient(130deg, #28302e, #111316 67%); }
 .card-visual[data-track="Silverstone"] { background: radial-gradient(ellipse at 73% 5%, rgba(110,165,155,.2), transparent 35%), linear-gradient(130deg, #1d2b2c, #111316 68%); }
@@ -295,3 +294,9 @@ dialog { color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Bandera del país como fondo de la tarjeta */
+.card-flag { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; opacity: .42; }
+.card-flag::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,11,14,.1) 0%, rgba(10,11,14,.55) 55%, rgba(10,11,14,.92) 100%); }
+.card-visual::before, .card-visual::after { z-index: 1; }
+.card-track-mark, .card-category, .card-session { z-index: 2; }

@@ -192,6 +192,23 @@ function getCommunitySetups() {
   return supabaseEnabled ? remoteSetups : [...getUserSetups()].reverse();
 }
 
+const trackFlags = {
+  "Australia (Melbourne)": "au", "China (Shanghai)": "cn", "Japón (Suzuka)": "jp",
+  "Bahréin (Sakhir)": "bh", "Arabia Saudí (Jeddah)": "sa", "Miami": "us",
+  "Canadá (Montreal)": "ca", "Monaco": "mc", "España (Barcelona)": "es",
+  "Austria (Spielberg)": "at", "Gran Bretaña (Silverstone)": "gb", "Bélgica (Spa-Francorchamps)": "be",
+  "Hungría (Hungaroring)": "hu", "Países Bajos (Zandvoort)": "nl", "Italia (Monza)": "it",
+  "España (Madrid - MADRING)": "es", "Azerbaiyán (Baku)": "az", "Singapur": "sg",
+  "Estados Unidos (Austin)": "us", "México (Ciudad de México)": "mx", "São Paulo (Interlagos)": "br",
+  "Las Vegas": "us", "Qatar (Lusail)": "qa", "Abu Dhabi (Yas Marina)": "ae"
+};
+
+function flagHTML(track) {
+  const code = trackFlags[track];
+  if (!code) return "";
+  return `<span class="card-flag" style="background-image:url('https://flagcdn.com/w640/${code}.png')" aria-hidden="true"></span>`;
+}
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -206,7 +223,7 @@ function renderSetups() {
   const setups = [...getCommunitySetups(), ...starterSetups];
   const query = searchInput.value.trim().toLocaleLowerCase("es");
   const filtered = setups.filter((setup) => {
-    const matchesTrack = activeTrack === "all" || setup.track === activeTrack;
+    const matchesTrack = activeTrack === "all" || setup.track.includes(activeTrack);
     const matchesSearch = `${setup.track} ${setup.name} ${setup.author} ${setup.game}`.toLocaleLowerCase("es").includes(query);
     return matchesTrack && matchesSearch;
   });
@@ -214,6 +231,7 @@ function renderSetups() {
   setupGrid.innerHTML = visible.map((setup) => `
     <article class="setup-card ${setup.userCreated ? "user-card" : ""}" data-id="${escapeHTML(setup.id)}" tabindex="0" role="button" aria-label="Ver setup ${escapeHTML(setup.name)}">
       <div class="card-visual" data-track="${escapeHTML(setup.track)}">
+        ${flagHTML(setup.track)}
         <span class="card-track-mark">${escapeHTML(setup.track.slice(0, 2).toUpperCase())}</span>
         <span class="card-category">${escapeHTML(setup.game || "F1 25")} · ${setup.mode === "fixed" ? "Fixed" : "Completo"}</span>
         <span class="card-session">${escapeHTML(setup.track)} &nbsp;·&nbsp; ${escapeHTML(setup.session || "Seco")}</span>
